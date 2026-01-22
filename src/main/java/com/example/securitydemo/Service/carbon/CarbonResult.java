@@ -1,5 +1,6 @@
 package com.example.securitydemo.Service.carbon;
 
+
 public class CarbonResult {
 
     private double transportCO2;
@@ -38,4 +39,5 @@ public class CarbonResult {
     public void setTotalCO2(double totalCO2) {
         this.totalCO2 = totalCO2;
     }
+
 }

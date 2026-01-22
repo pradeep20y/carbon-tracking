@@ -1,12 +1,15 @@
 package com.example.securitydemo.Service;
 
+import com.example.securitydemo.Repo.CarbonLogRepository;
 import com.example.securitydemo.Repo.SurveyRepository;
 import com.example.securitydemo.Repo.UserRepository;
 import com.example.securitydemo.Service.carbon.CarbonCalculationService;
+import com.example.securitydemo.Service.carbon.CarbonLogService;
 import com.example.securitydemo.Service.carbon.CarbonResult;
 import com.example.securitydemo.dto.CarbonResponse;
 import com.example.securitydemo.dto.SurveyRequest;
 import com.example.securitydemo.dto.SurveyResponse;
+import com.example.securitydemo.model.entity.CarbonLog;
 import com.example.securitydemo.model.entity.Survey;
 
 import com.example.securitydemo.model.entity.User;
@@ -20,14 +23,12 @@ public class SurveyService {
 
     @Autowired
     private UserRepository userRepository;
-
     @Autowired
     private SurveyRepository surveyRepository;
-
     @Autowired
-    private CarbonCalculationService  carbonCalculationService;
+    private CarbonLogService carbonLogService;
 
-    public Survey createsurvey(SurveyRequest surveyRequest, long userId) {
+    public CarbonResponse createsurvey(SurveyRequest surveyRequest, long userId) {
 
         User user = userRepository.findById(userId).get();
         Survey survey = new Survey();
@@ -37,7 +38,8 @@ public class SurveyService {
         survey.setEnergyUsage(surveyRequest.getEnergyUsage());
         survey.setFrequency(surveyRequest.getFrequency());
         survey = surveyRepository.save(survey);
-        return survey;
+
+        return carbonLogService.saveCarbonLog(survey, userId);
     }
 
     public List<SurveyResponse> getSurveys(Long userId) {
@@ -57,18 +59,6 @@ public class SurveyService {
         }).toList();
     }
 
-    public CarbonResponse getUserCarbon(Long userId) {
-        List<Survey> surveys = surveyRepository.findAllByUserId(userId);
-        CarbonResult carbonResult = carbonCalculationService.calculate(surveys);
-        CarbonResponse response = new CarbonResponse();
-
-        response.setDietCO2(carbonResult.getDietCO2());
-        response.setTransportCO2(carbonResult.getTransportCO2());
-        response.setEnergyCO2(carbonResult.getEnergyCO2());
-        response.setTotalCO2(carbonResult.getTotalCO2());
-
-        return response;
-    }
 
 
 

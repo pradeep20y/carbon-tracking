@@ -6,7 +6,7 @@ import com.example.securitydemo.Service.UserService;
 import com.example.securitydemo.dto.SignUpRequest;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.example.securitydemo.jwt.JwtUtils;
+import com.example.securitydemo.Service.security.jwt.JwtUtils;
 import com.example.securitydemo.dto.LoginRequest;
 import com.example.securitydemo.dto.LoginResponse;
 

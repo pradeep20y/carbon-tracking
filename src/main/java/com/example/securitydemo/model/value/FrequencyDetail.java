@@ -18,11 +18,10 @@ public class FrequencyDetail  {
         this.count = count;
     }
 
-    public String getType() {
+    public String getUnit() {
         return unit;
     }
 
-    public void setType(String unit) {
-        this.unit = this.unit;
-    }
-}
+    public void setUnit(String unit) {
+        this.unit = unit;   // ✅ FIXED
+    }}

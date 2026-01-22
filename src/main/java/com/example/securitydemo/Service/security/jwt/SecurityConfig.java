@@ -1,4 +1,4 @@
-package com.example.securitydemo.jwt;
+package com.example.securitydemo.Service.security.jwt;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

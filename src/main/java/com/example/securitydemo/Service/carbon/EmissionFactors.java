@@ -4,19 +4,18 @@ import java.util.Map;
 
 public class EmissionFactors {
 
-    public static final double ELECTRICITY_KG_PER_KWH = 0.7;
+    // India grid average (blog-based)
+    public static final double ELECTRICITY_KG_PER_KWH = 0.82;
 
-    public static final Map<String, Double> TRANSPORT_FACTORS = Map.of(
-            "car", 0.192,
-            "bike", 0.103,
-            "bus", 0.082,
-            "train", 0.041
-    );
+    // Transport (kg CO2 per km)
+    public static final double PUBLIC_TRANSPORT_KG_PER_KM = 0.05;
 
-    public static final Map<String, Double> DIET_FACTORS = Map.of(
-            "veg", 0.5,
-            "egg", 1.0,
-            "chicken", 2.0,
-            "beef", 6.0
+    // Food (kg CO2 per year)
+    public static final Map<String, Double> DIET_YEARLY = Map.of(
+            "meat_heavy", 3300.0,
+            "mixed", 2500.0,
+            "vegetarian", 1700.0,
+            "vegan", 1500.0
     );
 }
+
