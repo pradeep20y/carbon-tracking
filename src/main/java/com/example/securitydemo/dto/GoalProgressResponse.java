@@ -1,6 +1,6 @@
 package com.example.securitydemo.dto;
 
-public class GoalProgress {
+public class GoalProgressResponse {
 
     private String goalTitle;
     private double initialEmission;
@@ -8,11 +8,11 @@ public class GoalProgress {
     private double targetEmission;
     private double progressPercentage;
 
-    public GoalProgress(String goalTitle,
-                        double initialEmission,
-                        double currentEmission,
-                        double targetEmission,
-                        double progressPercentage) {
+    public GoalProgressResponse(String goalTitle,
+                                double initialEmission,
+                                double currentEmission,
+                                double targetEmission,
+                                double progressPercentage) {
         this.goalTitle = goalTitle;
         this.initialEmission = initialEmission;
         this.currentEmission = currentEmission;

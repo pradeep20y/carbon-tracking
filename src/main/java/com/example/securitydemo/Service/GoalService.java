@@ -1,10 +1,12 @@
 package com.example.securitydemo.Service;
 
+import com.example.securitydemo.Repo.BadgeRepository;
 import com.example.securitydemo.Repo.GoalRepository;
 import com.example.securitydemo.Service.carbon.CarbonLogService;
-import com.example.securitydemo.dto.GoalProgress;
+import com.example.securitydemo.dto.GoalProgressResponse;
 import com.example.securitydemo.dto.GoalRequest;
 import com.example.securitydemo.enums.Status;
+import com.example.securitydemo.model.entity.Badge;
 import com.example.securitydemo.model.entity.Goal;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
@@ -14,11 +16,17 @@ public class GoalService {
 
     private final GoalRepository goalRepository;
     private final CarbonLogService carbonLogService;
+    private final BadgeRepository badgeRepository;
+    private final BadgeService badgeService;
 
     public GoalService(GoalRepository goalRepository,
-                       CarbonLogService carbonLogService) {
+                       CarbonLogService carbonLogService,
+                       BadgeRepository badgeRepository,
+                       BadgeService badgeService) {
         this.goalRepository = goalRepository;
         this.carbonLogService = carbonLogService;
+        this.badgeRepository = badgeRepository;
+        this.badgeService = badgeService;
     }
 
     @Transactional
@@ -60,15 +68,18 @@ public class GoalService {
 
                     if (latestEmission <= goal.getTargetEmission()) {
                         goal.setStatus(Status.COMPLETED);
+                        // badge logic
+                        badgeService.unlockGoalCompletionBadge(goal);
+
                     }
 
-                    goalRepository.save(goal);
+                    //goalRepository.save(goal);
                 });
     }
 
 
     @Transactional(readOnly = true)
-    public GoalProgress getGoalProgress(Long userId) {
+    public GoalProgressResponse getGoalProgress(Long userId) {
 
         Goal goal = goalRepository.findByUserIdAndStatus(userId, Status.ACTIVE)
                 .orElseThrow(() -> new IllegalStateException("No active goal"));
@@ -82,7 +93,7 @@ public class GoalService {
         // Clamp between 0 and 1 (important)
         progress = Math.max(0, Math.min(1, progress));
 
-        return new GoalProgress(
+        return new GoalProgressResponse(
                 goal.getGoalTitle(),
                 initial,
                 current,

@@ -3,7 +3,7 @@ package com.example.securitydemo.Controller;
 
 import com.example.securitydemo.Service.GoalService;
 import com.example.securitydemo.Service.security.CustomUserDetails;
-import com.example.securitydemo.dto.GoalProgress;
+import com.example.securitydemo.dto.GoalProgressResponse;
 import com.example.securitydemo.dto.GoalRequest;
 import com.example.securitydemo.model.entity.Goal;
 import org.springframework.http.ResponseEntity;
@@ -31,7 +31,7 @@ public class GoalController {
     }
 
     @GetMapping("/goal/progress")
-    public ResponseEntity<GoalProgress> getGoalProgress(@AuthenticationPrincipal CustomUserDetails userDetails) {
+    public ResponseEntity<GoalProgressResponse> getGoalProgress(@AuthenticationPrincipal CustomUserDetails userDetails) {
         return ResponseEntity.ok(goalService.getGoalProgress(userDetails.getUserId()));
     }
 }
