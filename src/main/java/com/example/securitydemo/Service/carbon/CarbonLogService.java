@@ -1,11 +1,16 @@
 package com.example.securitydemo.Service.carbon;
 
 import com.example.securitydemo.Repo.CarbonLogRepository;
+import com.example.securitydemo.Repo.SurveyRepository;
 import com.example.securitydemo.Service.GoalService;
 import com.example.securitydemo.dto.CarbonResponse;
 import com.example.securitydemo.model.entity.CarbonLog;
 import com.example.securitydemo.model.entity.Survey;
+import com.example.securitydemo.model.event.CarbonEmissionUpdatedEvent;
+import com.example.securitydemo.model.event.SurveyCreatedEvent;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.context.event.EventListener;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -15,17 +20,29 @@ import java.util.Optional;
 @Service
 public class CarbonLogService {
 
-    @Autowired
-    private CarbonLogRepository carbonLogRepository;
+    private final SurveyRepository surveyRepository;
+    private final CarbonCalculationService carbonCalculationService;
+    private final CarbonLogRepository carbonLogRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
-    @Autowired
-    private CarbonCalculationService  carbonCalculationService;
+    public CarbonLogService(
+            SurveyRepository surveyRepository,
+            CarbonCalculationService carbonCalculationService,
+            CarbonLogRepository carbonLogRepository,
+            ApplicationEventPublisher eventPublisher
+    ) {
+        this.surveyRepository = surveyRepository;
+        this.carbonCalculationService = carbonCalculationService;
+        this.carbonLogRepository = carbonLogRepository;
+        this.eventPublisher = eventPublisher;
+    }
 
-    @Autowired
-    @Lazy
-    private GoalService goalService;
 
-    public CarbonResponse saveCarbonLog(Survey survey, Long userId) {
+    @EventListener
+    public CarbonResponse saveCarbonLog(SurveyCreatedEvent event) {
+
+        Survey survey = surveyRepository.findById(event.getSurveyId())
+                .orElseThrow(() -> new IllegalStateException("Survey not found"));
         CarbonResult carbonResult = carbonCalculationService.calculate(survey);
 
         CarbonLog carbonLog = new CarbonLog();
@@ -34,13 +51,16 @@ public class CarbonLogService {
         carbonLog.setEnergyEmission(carbonResult.getEnergyCO2());
         carbonLog.setFoodEmission(carbonResult.getDietCO2());
         carbonLog.setTotalEmission(carbonResult.getTotalCO2());
-        carbonLog.setUserId(userId);
+        carbonLog.setUserId(event.getUserId());
 
-        carbonLog = carbonLogRepository.save(carbonLog);
+        carbonLogRepository.save(carbonLog);
 
-        goalService.updateOnCarbonUpdate(
-                userId,
-                carbonLog.getTotalEmission()
+        // HC
+        eventPublisher.publishEvent(
+                new CarbonEmissionUpdatedEvent(
+                        event.getUserId(),
+                        carbonResult.getTotalCO2()
+                )
         );
 
         CarbonResponse carbonResponse = new CarbonResponse();
@@ -63,9 +83,7 @@ public class CarbonLogService {
                 .orElse(null);
     }
 
-    /**
-     * Get the full latest CarbonLog (if you need breakdown values).
-     */
+
     @Transactional(readOnly = true)
     public CarbonLog getLatestCarbonLog(Long userId) {
 

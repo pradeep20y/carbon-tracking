@@ -10,6 +10,6 @@ import java.util.Optional;
 @Repository
 public interface SurveyRepository extends JpaRepository<Survey, Long> {
     Optional<Survey> findByIdAndUserId(Long id, Long userId);
-
+    Optional<Survey> findById(Long id);
     List<Survey> findAllByUserId(Long userId);
 }

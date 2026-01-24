@@ -8,6 +8,10 @@ import com.example.securitydemo.dto.GoalRequest;
 import com.example.securitydemo.enums.Status;
 import com.example.securitydemo.model.entity.Badge;
 import com.example.securitydemo.model.entity.Goal;
+import com.example.securitydemo.model.event.CarbonEmissionUpdatedEvent;
+import com.example.securitydemo.model.event.GoalCompletedEvent;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.event.EventListener;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
@@ -16,16 +20,16 @@ public class GoalService {
 
     private final GoalRepository goalRepository;
     private final CarbonLogService carbonLogService;
-    private final BadgeRepository badgeRepository;
+    private final ApplicationEventPublisher eventPublisher;
     private final BadgeService badgeService;
 
     public GoalService(GoalRepository goalRepository,
                        CarbonLogService carbonLogService,
-                       BadgeRepository badgeRepository,
+                       ApplicationEventPublisher  eventPublisher,
                        BadgeService badgeService) {
         this.goalRepository = goalRepository;
         this.carbonLogService = carbonLogService;
-        this.badgeRepository = badgeRepository;
+        this.eventPublisher = eventPublisher;
         this.badgeService = badgeService;
     }
 
@@ -59,17 +63,20 @@ public class GoalService {
     }
 
     @Transactional
-    public void updateOnCarbonUpdate(Long userId, Double latestEmission) {
+    @EventListener
+    public void updateOnCarbonUpdate(CarbonEmissionUpdatedEvent event) {
 
-        goalRepository.findByUserIdAndStatus(userId, Status.ACTIVE)
+        goalRepository.findByUserIdAndStatus(event.getUserId(), Status.ACTIVE)
                 .ifPresent(goal -> {
 
-                    goal.setCurrentEmission(latestEmission);
+                    goal.setCurrentEmission(event.getlatestEmission());
 
-                    if (latestEmission <= goal.getTargetEmission()) {
+                    if (event.getlatestEmission() <= goal.getTargetEmission()) {
                         goal.setStatus(Status.COMPLETED);
                         // badge logic
-                        badgeService.unlockGoalCompletionBadge(goal);
+                        // HC
+                        eventPublisher.publishEvent(new GoalCompletedEvent(goal.getId(),goal.getUserId(),goal.getGoalTitle()));
+                        //badgeService.unlockGoalCompletionBadge(goal);
 
                     }
 

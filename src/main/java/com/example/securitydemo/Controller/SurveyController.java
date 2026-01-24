@@ -25,7 +25,7 @@ public class SurveyController {
         return "surveypong";
     }
     @PostMapping("submitsurvey")
-    public CarbonResponse submitSurvey(@RequestBody SurveyRequest surveyRequest, @AuthenticationPrincipal CustomUserDetails userDetails) {
+    public SurveyResponse submitSurvey(@RequestBody SurveyRequest surveyRequest, @AuthenticationPrincipal CustomUserDetails userDetails) {
         return surveyService.createsurvey(surveyRequest,userDetails.getUserId());
     }
 

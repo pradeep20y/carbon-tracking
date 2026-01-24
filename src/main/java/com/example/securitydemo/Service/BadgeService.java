@@ -3,6 +3,8 @@ package com.example.securitydemo.Service;
 import com.example.securitydemo.Repo.BadgeRepository;
 import com.example.securitydemo.model.entity.Badge;
 import com.example.securitydemo.model.entity.Goal;
+import com.example.securitydemo.model.event.GoalCompletedEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,19 +18,20 @@ public class BadgeService {
     }
 
     @Transactional
-    public void unlockGoalCompletionBadge(Goal goal) {
+    @EventListener
+    public void unlockGoalCompletionBadge(GoalCompletedEvent event) {
 
-        String badgeName = "GOAL_COMPLETED_" + goal.getId();
+        String badgeName = "GOAL_COMPLETED_" + event.getGoalId();
         // Idempotent proof.
         if (badgeRepository.existsByUserIdAndBadgeName(
-                goal.getUserId(), badgeName)) {
+                event.getUserId(), badgeName)) {
             return;
         }
 
         Badge badge = new Badge();
-        badge.setUserId(goal.getUserId());
+        badge.setUserId(event.getUserId());
         badge.setBadgeName(badgeName);
-        badge.setDescription("Completed goal: " + goal.getGoalTitle());
+        badge.setDescription("Completed goal: " + event.getGoalDescription());
 
         badgeRepository.save(badge);
     }
